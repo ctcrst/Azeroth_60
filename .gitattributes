@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.webp binary
+*.jpg binary
+*.woff2 binary
+fonts/*-OFL.txt -whitespace
+index.html linguist-generated=true -whitespace

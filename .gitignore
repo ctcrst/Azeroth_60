@@ -1,0 +1,34 @@
+.venv/
+.cache/
+.citations/
+.qa/
+__pycache__/
+.DS_Store
+
+# Local research, illustration tools and working sheets
+/*.py
+!/build.py
+/*.txt
+!/requirements-dev.txt
+/data/refs.json
+/data/tables.json
+/tests/contact.py
+
+# Never stage a personal copy or local recordings by accident
+*.html
+!/index.html
+!/web/layout.html
+/*.json
+*.mp3
+*.m4a
+*.aac
+*.flac
+*.wav
+*.ogg
+*.opus
+*.webm
+*.oga
+
+/music-classic/
+fetch_*.log
+/fetch_*.py
