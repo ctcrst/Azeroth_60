@@ -14,7 +14,7 @@ const atlas={site:'sw',kind:'全部',routes:false,baseW:0,baseH:0,x:0,y:0,zoom:1
 const siteQuest={sw:'marshal',if:'upgrade',org:'rexxar',westfall:'defias',elwynn:'defias',blackrock:'wind',wpl:'fordring',epl:'fordring',strat:'upgrade',scholo:'charger',darrow:'darrow',dire:'water',cross:'totem',ratchet:'axe',fel:'bow',winter:'bow',moon:'seal',aq:'gong',silithus:'gong',deso:'rexxar'};
 const siteTale={stv:'fish',bay:'fish',org:'auction',if:'forge',azshara:'azuregos',blasted:'kazzak',hills:'rank',av:'av',warsong:'wsg',arathi:'ab',dusk:'dragons',ashen:'dragons',wet:'flight',thera:'bandage',zg:'roll',naxx:'last',elwynn:'inn',blackrock:'dkp',aub:'flight'};
 const siteAct={naxx:5,aq:4,blackrock:2,ony:3,scholo:1,strat:1};
-const continent=p=>p.x<800?'卡利姆多':'东部王国';
+const continent=p=>p.x<512?'卡利姆多':'东部王国';
 function atlasList(){return places.filter(p=>atlas.kind==='全部'||atlas.kind===p.type);}
 function availableSites(){return atlasList().filter(p=>p.id!==atlas.site);}
 function leaveAtlas(){atlas.watch?.disconnect();atlas.watch=null;}
@@ -22,11 +22,11 @@ function mapShell(){
   main.innerHTML=`<section class="atlas"><div class="map-shell framed">
     <div class="chart" id="chart" tabindex="0" aria-label="艾泽拉斯地图，方向键平移，加减键缩放">
       <div class="surface" id="surface">${art('atlas','卡利姆多和东部王国的手绘旅行地图','ocean')}
-        <svg class="voyages" viewBox="0 0 1600 1100" aria-hidden="true" preserveAspectRatio="none">${voyages.map((v,i)=>`<path d="${v[4]}" class="line-${i<4?'ship':i<7?'air':'tram'}"/>`).join('')}</svg>
+        <svg class="voyages" viewBox="0 0 1024 768" aria-hidden="true" preserveAspectRatio="none">${voyages.map((v,i)=>`<path d="${v[4]}" class="line-${i<4?'ship':i<7?'air':'tram'}"/>`).join('')}</svg>
         <div class="chart-title"><i>WORLD OF</i><b>艾泽拉斯</b><span><em></em> AZEROTH <em></em></span></div>
         <div class="continent west">卡利姆多<small>KALIMDOR</small></div><div class="continent east">东部王国<small>EASTERN KINGDOMS</small></div>
         <span class="maelstrom">无 尽 之 海</span>
-        ${places.map(p=>`<a href="#map/${p.id}" class="pin ${palette[p.type]} ${p.side==='联盟'?'blue':p.side==='部落'?'red':''}" id="pin-${p.id}" style="left:${p.x/16}%;top:${p.y/11}%" data-go="map/${p.id}" title="${p.name} · ${p.type}" aria-label="${p.name}"><i class="pin-glyph">${ico(typeIcons[p.type],18)}</i><span>${p.name}</span></a>`).join('')}
+        ${places.map(p=>`<a href="#map/${p.id}" class="pin ${palette[p.type]} ${p.side==='联盟'?'blue':p.side==='部落'?'red':''}" id="pin-${p.id}" style="left:${p.x/10.24}%;top:${p.y/7.68}%" data-go="map/${p.id}" title="${p.name} · ${p.type}" aria-label="${p.name}"><i class="pin-glyph">${ico(typeIcons[p.type],18)}</i><span>${p.name}</span></a>`).join('')}
       </div>
       <div class="chart-fade"></div>${corners}
       ${button('sites',ico('list',16)+'<span>地标目录</span> <small>'+places.length+'</small>','aria-label="地标目录"','map-index map-stamp')}
@@ -45,7 +45,7 @@ function layoutChart(){
   const box=$('#chart');if(!box)return;
   const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;
   const last=atlas.baseW||w;
-  atlas.baseW=Math.min(w,1.93*h);atlas.baseH=Math.min(h,.815*w);
+  atlas.baseW=Math.min(w,1.333*h);atlas.baseH=Math.min(h,.75*w);
   box.classList.toggle('short',atlas.baseH<660);
   box.classList.toggle('icon-only',atlas.baseH<555);
   atlas.x*=atlas.baseW/last;atlas.y*=atlas.baseW/last;
@@ -83,7 +83,7 @@ function placeLabels(){
   for(const p of ps){
     const a=$('#pin-'+p.id),on=p.id===atlas.site,mainPin=on||p.rank===1||atlas.kind!=='全部'||w>1650||p.rank===2&&w>1050;
     const size=on?(tiny?25:37):mainPin?(tiny?17:compact?22:p.type==='主城'?31:p.rank===2?22:26):(tiny?6:compact?8:p.rank===2?13:8);
-    const x=p.x*w/1600,y=p.y*h/1100,margin=size/2;
+    const x=p.x*w/1024,y=p.y*h/768,margin=size/2;
     const overlap=centers.some(c=>Math.hypot(x-c[0],y-c[1])<margin+c[2]+(tiny?3:1));
     const box=[x-margin,y-margin,x+margin,y+margin];
     if(!on&&(overlap||fixed.some(q=>overlaps(box,q,0)))){a.hidden=true;continue;}
@@ -118,7 +118,7 @@ function zoomTo(value,x=0,y=0){
 }
 function focusSite(p){
   if(atlas.zoom<=1)return;
-  atlas.x=(.5-p.x/1600)*atlas.baseW*atlas.zoom;atlas.y=(.5-p.y/1100)*atlas.baseH*atlas.zoom;positionChart();placeLabels();
+  atlas.x=(.5-p.x/1024)*atlas.baseW*atlas.zoom;atlas.y=(.5-p.y/768)*atlas.baseH*atlas.zoom;positionChart();placeLabels();
 }
 function attachPan(chart){
   let origin=null,dragged=false;const touches=new Map();
