@@ -45,7 +45,7 @@ function layoutChart(){
   const box=$('#chart');if(!box)return;
   const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;
   const last=atlas.baseW||w;
-  atlas.baseW=Math.min(w,1.333*h);atlas.baseH=Math.min(h,.75*w);
+  atlas.baseW=w;atlas.baseH=h;
   box.classList.toggle('short',atlas.baseH<660);
   box.classList.toggle('icon-only',atlas.baseH<555);
   atlas.x*=atlas.baseW/last;atlas.y*=atlas.baseW/last;
