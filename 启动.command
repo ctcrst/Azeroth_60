@@ -9,4 +9,4 @@ if ! curl -s -o /dev/null --max-time 2 "http://127.0.0.1:$PORT/index.html"; then
     sleep 1
   done
 fi
-open "http://127.0.0.1:$PORT/index.html"
+open "http://127.0.0.1:$PORT/index.html?v=$(date +%s)"
