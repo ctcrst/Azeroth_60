@@ -39,7 +39,7 @@ function mapShell(){
       ${button('routes',ico('route')+'<span>航线</span>','title="显示或隐藏交通线"','filter route-toggle')}
     </div>
   </div><section class="inspector framed" id="inspector" aria-label="地标明信片"></section></section>`;
-  const chart=$('#chart');attachPan(chart);atlas.watch=new ResizeObserver(layoutChart);atlas.watch.observe(chart);window.addEventListener('resize', layoutChart);
+  const chart=$('#chart');attachPan(chart);atlas.watch=new ResizeObserver(layoutChart);atlas.watch.observe(chart);window.addEventListener('resize', layoutChart);requestAnimationFrame(layoutChart);
 }
 function layoutChart(){
   const box=$('#chart');if(!box)return;
