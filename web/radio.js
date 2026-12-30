@@ -72,7 +72,7 @@ function playbackError(){
   sayRadio('浏览器未能解码这份录音。请检查文件，或选择本机可播放的音频格式。');
 }
 function cue(index,play=false,restart=false){
-  const row=player.rows[index],a=player.audio;if(!row)return;
+  const row=player.rows[index],a=player.audio;if(!row||!row.blob)return;
   if(index!==player.index||!player.url||a.error){
     unload();player.index=index;player.url=URL.createObjectURL(row.blob);a.src=player.url;
   }else if(restart||a.ended)a.currentTime=0;
@@ -306,3 +306,27 @@ actions['make-copy']=async b=>{
   }catch(err){const msg='没有完成装订，请先单独导出足迹，或减少音轨再试。';span.textContent=msg;if(!span.isConnected)toast(msg);}
   finally{player.packing=false;$$('.copy-box button').forEach(el=>el.disabled=false);}
 };
+
+// Built-in 1.0 Classic soundtrack, embedded by build.py as base64 data URIs.
+(function loadEmbeddedMusic(){
+  let music={};
+  try{music=JSON.parse($('#music').textContent||'{}');}catch{}
+  const names=Object.keys(music);
+  if(!names.length)return;
+  player.rows=names.map(name=>{
+    const value=music[name];
+    if(value.startsWith('data:')){
+      const str=atob(value.split(',')[1]),bytes=new Uint8Array(str.length);
+      for(let i=0;i<bytes.length;i++)bytes[i]=str.charCodeAt(i);
+      return {name,scene:RecordShelf.match(name),blob:new Blob([bytes],{type:'audio/mpeg'})};
+    }
+    return {name,scene:RecordShelf.match(name),url:value,blob:null};
+  });
+  const fill=async()=>{
+    for(const r of player.rows){
+      if(!r.blob) r.blob=await (await fetch(r.url)).blob();
+    }
+    if(!modal||modal==='radio')radioPanel();else updateDeck();
+  };
+  fill();
+})();

@@ -19,7 +19,6 @@ __pycache__/
 !/index.html
 !/web/layout.html
 /*.json
-*.mp3
 *.m4a
 *.aac
 *.flac
@@ -32,3 +31,12 @@ __pycache__/
 /music-classic/
 fetch_*.log
 /fetch_*.py
+
+
+/music-classic/
+/fetch_*.py
+/fetch_*.log
+/build.py
+!/music96/
+!/music96/*.mp3
+!/build_multi.py
