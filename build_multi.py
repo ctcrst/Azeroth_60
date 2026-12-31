@@ -33,7 +33,8 @@ def render():
   window.addEventListener('error', e => { window.__loaderErr = e.message + ' @ ' + e.lineno; });
   const SECTIONS = %s;
   const book = {};
-  for (const n of SECTIONS) book[n] = await (await fetch('data/' + n + '.json')).json();
+  const bust='?v=' + Date.now();
+  for (const n of SECTIONS) book[n] = await (await fetch('data/' + n + '.json' + bust)).json();
   book.refs = book.sources; delete book.sources;
   const plates = %s;
   const images = {};
@@ -45,8 +46,8 @@ def render():
   let css = '@font-face{font-family:Folio;src:url(fonts/notoserifsc.woff2) format("woff2");font-display:swap}'
     + '@font-face{font-family:Letter;src:url(fonts/cinzel.woff2) format("woff2");font-display:swap}'
     + '@font-face{font-family:Ink;src:url(fonts/mashanzheng.woff2) format("woff2");font-display:swap}\\n';
-  for (const n of %s) css += await (await fetch('web/' + n + '.css')).text() + '\\n';
-  const app = (await Promise.all(%s.map(n => fetch('web/' + n + '.js').then(r => r.text())))).join('\\n');
+  for (const n of %s) css += await (await fetch('web/' + n + '.css' + bust)).text() + '\\n';
+  const app = (await Promise.all(%s.map(n => fetch('web/' + n + '.js' + bust).then(r => r.text())))).join('\\n');
   document.getElementById('archive').textContent = %s;
   document.getElementById('images').textContent = JSON.stringify(images);
   document.getElementById('music').textContent = JSON.stringify(music);
