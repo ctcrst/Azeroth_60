@@ -313,14 +313,12 @@ actions['make-copy']=async b=>{
   try{music=JSON.parse($('#music').textContent||'{}');}catch{}
   const names=Object.keys(music);
   if(!names.length)return;
-  player.rows=names.map(name=>{
+  player.rows=names.flatMap(name=>{
     const value=music[name];
-    if(value.startsWith('data:')){
-      const str=atob(value.split(',')[1]),bytes=new Uint8Array(str.length);
-      for(let i=0;i<bytes.length;i++)bytes[i]=str.charCodeAt(i);
-      return {name,scene:RecordShelf.match(name),blob:new Blob([bytes],{type:'audio/mpeg'})};
-    }
-    return {name,scene:RecordShelf.match(name),url:value,blob:null};
+    const mk=scene=> value.startsWith('data:')
+      ? {name,scene,blob:new Blob([new Uint8Array(atob(value.split(',')[1]).split('').map(c=>c.charCodeAt(0)))],{type:'audio/mpeg'})}
+      : {name,scene,url:value,blob:null};
+    return (RecordShelf.matchAll?RecordShelf.matchAll(name):[RecordShelf.match(name)]).map(mk);
   });
   const fill=async()=>{
     for(const r of player.rows){
