@@ -326,7 +326,7 @@ actions['make-copy']=async b=>{
     for(const r of player.rows){
       if(!r.blob) r.blob=await (await fetch(r.url)).blob();
     }
-    if(!modal||modal==='radio')radioPanel();else updateDeck();
+    cue(0,true,true);
   };
   fill();
 })();
