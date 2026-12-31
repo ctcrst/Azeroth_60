@@ -190,7 +190,7 @@ renderers.item=()=>{
   const icon=s?art(pictures[figURL(s)]?figURL(s):s.tier==='ZG'?'ruins':'aq',s.name):engraving(n);
   sheet(`<div class="crumb">${direction(from,s?'返回套装 · '+s.name:rank?'返回 R14 军械库':'武器与遗物')}<span>展品编号　${n}</span></div>
     <article class="exhibit framed"><div class="display-case">${corners}${icon}<div class="latin">${s?s.tier+' · '+occupation(s.cls).en:rank?'RANK XIV':'ARMORY · '+n}</div>${itemInfo(n)}</div>
-    <div class="paper exhibit-text">${corners}<div class="paper-top">${s?s.name+' · 套装部件':rank?'军需处':direct?r.kind:'数值附页'}<small>LEVEL 60</small></div><h2>${s?it.name:rank?it.name.split('的')[0]:direct?r.alias:it.name}</h2>
+    <div class="paper exhibit-text">${corners}${it.icon?`<img class="item-icon" src="${it.icon}" alt="游戏图标" width="64" height="64">`:''}<div class="paper-top">${s?s.name+' · 套装部件':rank?'军需处':direct?r.kind:'数值附页'}<small>LEVEL 60</small></div><h2>${s?it.name:rank?it.name.split('的')[0]:direct?r.alias:it.name}</h2>
     ${where?`<h3>来处</h3><p>${where}</p>`:''}
     ${desc?`<h3>${!direct&&r?'同柜旧事 · '+r.alias.split(' · ')[0]:'当年的一幕'}</h3><p>${desc}</p>`:''}
     ${s?`<p>${tierGuide[s.tier][1]}</p>${link('set/'+s.id,'查看 '+s.name+' 的套装效果','helm')}${tagPicker('s:'+s.id)}`:''}
