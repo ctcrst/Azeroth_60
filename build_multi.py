@@ -25,8 +25,7 @@ def render():
     # shell: loader fills STYLE/BOOK/IMAGES/MUSIC/STENCIL/APP at runtime
     for key in ('STYLE', 'BOOK', 'IMAGES', 'MUSIC', 'STENCIL', 'APP'):
         layout = layout.replace('@@' + key + '@@', '')
-    music_names = [p.name for p in sorted((ROOT / 'music96').glob('*.mp3'),
-        key=lambda p: int(''.join(ch for ch in p.name.split('.')[0] if ch.isdigit()) or 0))]
+    music_names = []
     mpq_names = [p.name for p in sorted((ROOT / 'music96-mpq').glob('*.mp3'))]
     loader = """
 <script>

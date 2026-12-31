@@ -322,6 +322,6 @@ actions['make-copy']=async b=>{
       : {name,scene,url:value,blob:null};
     return (RecordShelf.matchAll?RecordShelf.matchAll(name):[RecordShelf.match(name)]).map(mk);
   });
-  const fill=async()=>{ cue(0,true,true); };
+  const fill=async()=>{ cue(0,false,false); };
   fill();
 })();
