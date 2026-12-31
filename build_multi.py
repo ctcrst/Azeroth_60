@@ -27,6 +27,7 @@ def render():
         layout = layout.replace('@@' + key + '@@', '')
     music_names = [p.name for p in sorted((ROOT / 'music96').glob('*.mp3'),
         key=lambda p: int(''.join(ch for ch in p.name.split('.')[0] if ch.isdigit()) or 0))]
+    mpq_names = [p.name for p in sorted((ROOT / 'music96-mpq').glob('*.mp3'))]
     loader = """
 <script>
 (async () => {
@@ -41,6 +42,7 @@ def render():
   const musicFiles = %s;
   const music = {};
   for (const n of musicFiles) music[n] = 'music96/' + n;
+  for (const n of %s) music[n] = 'music96-mpq/' + n;
   let css = '@font-face{font-family:Folio;src:url(fonts/notoserifsc.woff2) format("woff2");font-display:swap}'
     + '@font-face{font-family:Letter;src:url(fonts/cinzel.woff2) format("woff2");font-display:swap}'
     + '@font-face{font-family:Ink;src:url(fonts/mashanzheng.woff2) format("woff2");font-display:swap}\\n';
@@ -60,6 +62,7 @@ def render():
         json.dumps([p.relative_to(ROOT / 'plates').with_suffix('').as_posix()
                     for p in sorted((ROOT / 'plates').rglob('*.webp'))]),
         json.dumps(music_names),
+        json.dumps(mpq_names),
         json.dumps(STYLES),
         json.dumps(('library','icons','book','atlas','reading','gallery','journal','radio','app')),
         "JSON.stringify(book).replace(/</g, '\\\\u003c').replace(/>/g, '\\\\u003e').replace(/&/g, '\\\\u0026')",
