@@ -71,8 +71,10 @@ function playbackError(){
   if(player.quiz){endQuiz();radioPanel();}
   sayRadio('浏览器未能解码这份录音。请检查文件，或选择本机可播放的音频格式。');
 }
-function cue(index,play=false,restart=false){
-  const row=player.rows[index],a=player.audio;if(!row||!row.blob)return;
+async function cue(index,play=false,restart=false){
+  const row=player.rows[index],a=player.audio;if(!row)return;
+  if(!row.blob&&row.url)row.blob=await (await fetch(row.url)).blob();
+  if(!row.blob)return;
   if(index!==player.index||!player.url||a.error){
     unload();player.index=index;player.url=URL.createObjectURL(row.blob);a.src=player.url;
   }else if(restart||a.ended)a.currentTime=0;
@@ -320,11 +322,6 @@ actions['make-copy']=async b=>{
       : {name,scene,url:value,blob:null};
     return (RecordShelf.matchAll?RecordShelf.matchAll(name):[RecordShelf.match(name)]).map(mk);
   });
-  const fill=async()=>{
-    for(const r of player.rows){
-      if(!r.blob) r.blob=await (await fetch(r.url)).blob();
-    }
-    cue(0,true,true);
-  };
+  const fill=async()=>{ cue(0,true,true); };
   fill();
 })();
