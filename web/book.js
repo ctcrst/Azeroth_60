@@ -19,7 +19,7 @@ function cleanMemory(source, catalog) {
     hero:str(source.hero,40),guild:str(source.guild,70),realm:str(source.realm,60),roll:str(source.roll,3000),letter:str(source.letter,5000),
     photo:photo.length<=1600000 && /^data:image\/(?:jpeg|webp|png);base64,[A-Za-z0-9+/]+=*$/.test(photo)?photo:'',
     volume:Number.isFinite(source.volume)?Math.min(1,Math.max(0,source.volume)):.7,
-    follow:source.follow===true,cls:[1,2,3,4,5,7,8,9,11].includes(source.cls)?source.cls:1,
+    follow:source.follow!==false,cls:[1,2,3,4,5,7,8,9,11].includes(source.cls)?source.cls:1,
     marks:map(source.marks,mark,v=>Number.isInteger(v)&&v>=1&&v<=4?v:undefined),
     pins:Array.isArray(source.pins)?[...new Set(source.pins.filter(site))].slice(0,100):[],
     notes:map(source.notes,site,v=>str(v,1200)),
