@@ -322,7 +322,7 @@ actions['make-copy']=async b=>{
       : {name,scene,url:value,blob:null};
     return (RecordShelf.matchAll?RecordShelf.matchAll(name):[RecordShelf.match(name)]).map(mk);
   });
-  const fill=async()=>{ cue(0,false,false); };
+  const fill=async()=>{ cue(Math.max(0,player.rows.findIndex(t=>t.scene==='opening')),false,false); };
   fill();
   addEventListener('pointerdown',()=>{ if(player.index>=0 && player.audio.paused) player.audio.play().catch(()=>{}); },{once:true});
 })();
