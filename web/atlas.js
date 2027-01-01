@@ -43,7 +43,11 @@ function mapShell(){
 }
 function layoutChart(){
   const box=$('#chart');if(!box)return;
-  const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;
+  let w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;
+  // Lock the surface to the atlas image's 3:2 aspect (2048x1365) so the
+  // map is never squashed; letterbox inside the chart instead.
+  const AR=2048/1365;
+  if(w/h>AR) w=Math.round(h*AR); else h=Math.round(w/AR);
   const last=atlas.baseW||w;
   atlas.baseW=w;atlas.baseH=h;
   box.classList.toggle('short',atlas.baseH<660);
