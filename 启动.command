@@ -1,12 +1,17 @@
 #!/bin/bash
-cd "$(dirname "$0")"
-PORT=8123
-if ! curl -s -o /dev/null --max-time 2 "http://127.0.0.1:$PORT/index.html"; then
-  nohup python3 -m http.server $PORT --bind 127.0.0.1 > /dev/null 2>&1 &
-  disown
-  for i in 1 2 3 4 5 6 7 8 9 10; do
-    curl -s -o /dev/null --max-time 2 "http://127.0.0.1:$PORT/index.html" && break
-    sleep 1
-  done
-fi
-open "http://127.0.0.1:$PORT/index.html?v=$(date +%s)"
+cd "$(dirname "$0")" || exit 1
+# Kill any stale server on 8123 (a leftover server serves stale files forever)
+pkill -f 'http.server 8123' 2>/dev/null
+sleep 1
+# Serve with no-cache headers so the browser always gets the newest files
+python3 -c "
+import http.server, functools
+class H(http.server.SimpleHTTPRequestHandler):
+    def end_headers(self):
+        self.send_header('Cache-Control', 'no-cache, no-store, must-revalidate')
+        super().end_headers()
+http.server.ThreadingHTTPServer(('127.0.0.1', 8123), H).serve_forever()
+" &
+sleep 2
+curl -s -o /dev/null http://127.0.0.1:8123/index.html || exit 1
+open "http://127.0.0.1:8123/index.html?v=$(date +%s)"
