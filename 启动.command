@@ -1,11 +1,10 @@
 #!/bin/bash
 cd "$(dirname "$0")" || exit 1
-# Kill any stale server on 8123 (a leftover server serves stale files forever)
-pkill -f 'http.server 8123' 2>/dev/null
+# Kill whatever is listening on 8123 (old server keeps serving stale files)
+lsof -ti :8123 -sTCP:LISTEN 2>/dev/null | xargs kill 2>/dev/null
 sleep 1
-# Serve with no-cache headers so the browser always gets the newest files
 python3 -c "
-import http.server, functools
+import http.server
 class H(http.server.SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header('Cache-Control', 'no-cache, no-store, must-revalidate')
