@@ -91,7 +91,7 @@ function followScene(scene){
   player.scene=scene;
   if(!mem.follow||player.quiz||currentTrack()?.scene===scene)return;
   const next=player.rows.findIndex(t=>t.scene===scene);
-  if(next>=0)cue(next,!player.audio.paused);
+  if(next>=0)cue(next,true,true);
 }
 actions.scene=b=>{
   const scene=b.dataset.scene;player.scene=scene;
@@ -324,4 +324,5 @@ actions['make-copy']=async b=>{
   });
   const fill=async()=>{ cue(0,false,false); };
   fill();
+  addEventListener('pointerdown',()=>{ if(player.index>=0 && player.audio.paused) player.audio.play().catch(()=>{}); },{once:true});
 })();
