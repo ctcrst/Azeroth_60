@@ -10,7 +10,7 @@ class H(http.server.SimpleHTTPRequestHandler):
         self.send_header('Cache-Control', 'no-cache, no-store, must-revalidate')
         super().end_headers()
 http.server.ThreadingHTTPServer(('127.0.0.1', 8123), H).serve_forever()
-" &
+" >/dev/null 2>&1 & disown
 sleep 2
 curl -s -o /dev/null http://127.0.0.1:8123/index.html || exit 1
 open "http://127.0.0.1:8123/index.html?v=$(date +%s)"
