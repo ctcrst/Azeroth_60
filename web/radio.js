@@ -1,6 +1,6 @@
 // A single local transport shared by the footer, map, radio and listening quiz.
 // No built-in source. The file itself, not an approximation, is what gets played.
-const player={audio:$('#audio'),rows:[],index:-1,url:'',scene:'opening',quiz:null,offset:0,notice:'',packing:false};
+const player={audio:$('#audio'),rows:[],index:-1,url:'',scene:'opening',quiz:null,offset:0,notice:'',packing:false,booted:false};
 const sceneName=id=>RecordShelf.scenes.find(s=>s[0]===id)?.[1]||'未归档';
 const coverFor=key=>places.find(p=>p.sound===key)?.art||({mc:'mc',bwl:'bwl',plague:'plague',arathi:'westfall'})[key]||'inn';
 const currentTrack=()=>player.rows[player.index];
@@ -8,7 +8,8 @@ const knownScenes=()=>unique(player.rows.map(r=>r.scene).filter(s=>s!=='other'))
 const ONE_MB=1024*1024, BLOCK=24;
 const clock=t=>Number.isFinite(t)?fmt(Math.floor(t/60))+':'+fmt(Math.floor(t%60)):'--:--';
 const sizeLabel=n=>n>=ONE_MB?(n/ONE_MB).toFixed(1)+' MB':Math.ceil(n/1024)+' KB';
-const totalSize=()=>player.rows.reduce((n,row)=>n+row.blob.size,0);
+const rowSize=row=>row.blob?.size||0;
+const totalSize=()=>player.rows.reduce((n,row)=>n+rowSize(row),0);
 const arm=()=>`<span class="record-disc" aria-hidden="true"><i></i></span>`;
 const transport=()=>`<div class="transport">${iconBtn('prev-track','prev','上一首')}${iconBtn('toggle','play','播放','','play-button',21)}${iconBtn('next-track','next','下一首')}</div>`;
 const seekLine=()=>`<div class="timeline"><time data-time>00:00</time><div class="scale"><input type="range" min="0" max="1000" value="0" aria-label="播放进度" data-seek></div><time data-end>--:--</time></div>`;
@@ -63,20 +64,29 @@ function updateDeck(){
 }
 function unload(){
   const a=player.audio;a.pause();a.removeAttribute('src');a.load();
-  if(player.url)URL.revokeObjectURL(player.url);
+  if(player.url.startsWith('blob:'))URL.revokeObjectURL(player.url);
   player.url='';player.index=-1;
+}
+function ensureBlob(row){
+  if(row.blob||!row.url||row.loading)return;
+  row.loading=true;
+  fetch(row.url).then(r=>{if(!r.ok)throw Error('audio fetch failed');return r.blob();})
+    .then(blob=>{row.blob=blob;row.loading=false;updateDeck();})
+    .catch(()=>{row.loading=false;});
 }
 function playbackError(){
   if(!player.url)return;
   if(player.quiz){endQuiz();radioPanel();}
   sayRadio('浏览器未能解码这份录音。请检查文件，或选择本机可播放的音频格式。');
 }
-async function cue(index,play=false,restart=false){
+function cue(index,play=false,restart=false){
   const row=player.rows[index],a=player.audio;if(!row)return;
-  if(!row.blob&&row.url)row.blob=await (await fetch(row.url)).blob();
-  if(!row.blob)return;
+  // Start the file immediately; fetching a Blob must not lose the user gesture.
+  ensureBlob(row);
   if(index!==player.index||!player.url||a.error){
-    unload();player.index=index;player.url=URL.createObjectURL(row.blob);a.src=player.url;
+    unload();player.index=index;
+    player.url=row.blob?URL.createObjectURL(row.blob):row.url||'';
+    a.src=player.url;
   }else if(restart||a.ended)a.currentTime=0;
   if(play){
     const loaded=player.url;
@@ -87,9 +97,10 @@ async function cue(index,play=false,restart=false){
   }
   updateDeck();
 }
-function followScene(scene){
+function followScene(scene,force=false){
   player.scene=scene;
-  if(!mem.follow||player.quiz||currentTrack()?.scene===scene)return;
+  if(player.quiz||(!force&&!mem.follow))return;
+  if(!force&&currentTrack()?.scene===scene)return;
   const next=player.rows.findIndex(t=>t.scene===scene);
   if(next>=0)cue(next,true,true);
 }
@@ -152,7 +163,7 @@ async function importTracks(files){
     if(!type||!f.size||rows.length>=limitRows){skipped++;continue;}
     const blob=f.slice(0,f.size,type);
     for(const r of rows){
-      if(r.name===f.name&&r.blob.size===f.size&&await sameRecording(r.blob,blob)){
+      if(r.blob&&r.name===f.name&&r.blob.size===f.size&&await sameRecording(r.blob,blob)){
         skipped++;continue filesLoop;
       }
     }
@@ -173,7 +184,7 @@ function drawRows(){
   const start=player.offset,rows=player.rows,box=$('#track-list');if(!box)return;
   box.innerHTML=rows.slice(start,start+BLOCK).map((r,i)=>{
     const n=start+i;
-    return `<div class="track-row" data-row="${n}">${iconBtn('track','play','播放此曲',`data-n="${n}"`)}<span title="${esc(r.name)}">${esc(r.name)}<small>${sizeLabel(r.blob.size)}</small></span>
+    return `<div class="track-row" data-row="${n}">${iconBtn('track','play','播放此曲',`data-n="${n}"`)}<span title="${esc(r.name)}">${esc(r.name)}<small>${r.blob?sizeLabel(r.blob.size):'原声'}</small></span>
       <select data-assign="${n}" aria-label="第 ${n+1} 首对应的地点">${options(r.scene)}</select>${iconBtn('drop','close','从本页移除此曲',`data-n="${n}"`)}</div>`;
   }).join('');
   box.scrollTop=0;
@@ -270,7 +281,10 @@ function initPlayer(){
     if(modal&&modal!=='radio')return;
     addFiles(e.dataTransfer.files);
   });
-  if(player.rows.length)cue(0);
+  if(player.rows.length){
+    const opening=player.rows.findIndex(t=>t.scene==='opening');
+    cue(opening>=0?opening:0,true,true);
+  }
 }
 
 // Capture only the inert starter template and explicit JSON; never serialize an open UI.
@@ -322,7 +336,8 @@ actions['make-copy']=async b=>{
       : {name,scene,url:value,blob:null};
     return (RecordShelf.matchAll?RecordShelf.matchAll(name):[RecordShelf.match(name)]).map(mk);
   });
-  const fill=async()=>{ cue(Math.max(0,player.rows.findIndex(t=>t.scene==='opening')),false,false); };
-  fill();
-  addEventListener('pointerdown',()=>{ if(player.index>=0 && player.audio.paused) player.audio.play().catch(()=>{}); },{once:true});
+  addEventListener('pointerdown',e=>{
+    if(e.target.closest?.('[data-go^="map/"]'))return;
+    if(player.scene==='opening'&&player.index>=0&&player.audio.paused)player.audio.play().catch(()=>{});
+  },{once:true});
 })();

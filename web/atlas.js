@@ -228,5 +228,5 @@ actions['save-note']=()=>{
 renderers.map=()=>{
   const p=place(id)||place(atlas.site)||places[0];atlas.site=p.id;
   if(!atlasList().includes(p))atlas.kind='全部';
-  if(!$('#chart'))mapShell();inspector(p);layoutChart();updateLayers();focusSite(p);followScene(p.sound);
+  if(!$('#chart'))mapShell();inspector(p);layoutChart();updateLayers();focusSite(p);if(player.booted)followScene(p.sound);
 };

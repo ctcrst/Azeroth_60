@@ -1,5 +1,6 @@
 #!/bin/bash
 cd "$(dirname "$0")" || exit 1
+python3 build_multi.py >/dev/null || exit 1
 # Kill whatever is listening on 8123 (old server keeps serving stale files)
 lsof -ti :8123 -sTCP:LISTEN 2>/dev/null | xargs kill 2>/dev/null
 sleep 1

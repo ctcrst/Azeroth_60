@@ -34,7 +34,8 @@ const {places,quests,instances,acts,sets,classes,tales,items,relics,loot,ranks,r
 const main=$('#main'), dialog=$('#dialog'), panel=$('#panel');
 const keepNode=$('#keepsake');
 let unpacked=null,firstMessage='';
-try{unpacked=JSON.parse(keepNode.textContent || 'null');}catch{firstMessage='个人副本有损坏，已打开不含私藏的图册。'}
+const keepText=keepNode.textContent.trim();
+try{unpacked=keepText && keepText!=='@@MEMORY@@'?JSON.parse(keepText):null;}catch{firstMessage='个人副本有损坏，已打开不含私藏的图册。'}
 function releaseTemplate(){
   const blocks={STENCIL:$('#stencil').textContent,STYLE:$('#page-css').textContent,
     BOOK:$('#archive').textContent,IMAGES:$('#images').textContent,APP:$('#engine').textContent};
@@ -142,6 +143,7 @@ function renderPage(){
   const active=$('nav [aria-current]');if(active && active.offsetParent){const n=active.parentElement;n.scrollLeft=active.offsetLeft-n.offsetLeft-(n.clientWidth-active.offsetWidth)/2;}
   if(last==='map' && view!=='map')leaveAtlas();
   renderers[view]();
+  player.booted=true;
   if(!(last==='map' && view==='map')){window.scrollTo(0,0);main.scrollTop=0;}
   document.title=($('h1',main)?.textContent.trim() || active?.textContent || '艾泽拉斯')+' · 艾泽拉斯六十级全景志';
   updateDeck();

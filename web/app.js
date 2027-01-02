@@ -41,7 +41,14 @@ actions.about=()=>{
 $('#skip').addEventListener('click',e=>{e.preventDefault();main.focus();});
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-go],[data-act],[data-tag]');if(!b || b.disabled)return;
-  if(b.dataset.go){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate(b.dataset.go);return;}
+  if(b.dataset.go){
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    const dest=b.dataset.go;
+    if(dest.startsWith('map/')&&player.booted){
+      const p=place(dest.slice(4));if(p)followScene(p.sound,true);
+    }
+    e.preventDefault();navigate(dest);return;
+  }
   if(b.dataset.tag){toggleMark(b.dataset.tag,+b.dataset.value);return;}
   const handler=actions[b.dataset.act];if(handler)handler(b,e);
 });
